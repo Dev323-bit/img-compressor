@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OptiPress — Premium In-Browser Image Compressor</title>
+  <meta name="description"
+    content="Compress your JPEG, PNG, and WebP images directly in your browser. 100% private, secure, and fast with no uploads or API limits.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- JSZip for bulk download ZIP generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"
+    integrity="sha512-XMV728z5WG5V62qyWp21vCwFdbf9x3Hfp7j/ss7e/n4+8pXoN4Gg2t8SjA94EaK17/u+tFpx9WcW8s10sX2v9g=="
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+  <!-- Background Glowing Orbs -->
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+  <div class="glow-orb orb-3"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i data-lucide="shrink"></i>
+        </div>
+        <span class="logo-text">Opti<span class="gradient-text">Press</span></span>
+      </div>
+      <p class="tagline">Ultra-fast, professional image compression directly in your browser.</p>
+      <div class="privacy-badge">
+        <i data-lucide="shield-check"></i>
+        <span>100% Client-Side. No servers. Absolute Privacy.</span>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="app-main">
+
+      <!-- Dropzone Area -->
+      <section class="dropzone-section" id="dropzone">
+        <input type="file" id="file-input" multiple accept="image/jpeg, image/png, image/webp"
+          class="hidden-file-input">
+        <div class="dropzone-content">
+          <div class="upload-icon-wrapper">
+            <i data-lucide="image-plus" class="upload-icon"></i>
+          </div>
+          <h3>Drag & drop your images here</h3>
+          <p class="upload-subtitle">or <span class="browse-link">browse from your computer</span></p>
+          <div class="format-badges">
+            <span class="badge">JPEG</span>
+            <span class="badge">PNG</span>
+            <span class="badge">WEBP</span>
+          </div>
+          <p class="max-size-hint">Handles ultra-large files safely in-browser</p>
+        </div>
+      </section>
+
+      <!-- Workspace Dashboard (Shown only when images are uploaded) -->
+      <section class="workspace-section hidden" id="workspace">
+        <div class="workspace-layout">
+
+          <!-- Sticky Left/Top Settings Panel -->
+          <aside class="settings-sidebar">
+            <div class="card settings-card">
+              <div class="card-header">
+                <i data-lucide="sliders-horizontal" class="section-icon"></i>
+                <h2>Global Settings</h2>
+              </div>
+              <p class="card-description">Configure defaults for all images. Individual settings can still be
+                overridden.</p>
+
+              <div class="settings-group">
+                <div class="settings-label-row">
+                  <label for="global-quality">Compression Quality</label>
+                  <span class="badge-value" id="global-quality-val">80%</span>
+                </div>
+                <input type="range" id="global-quality" min="5" max="100" value="80" class="range-slider">
+                <div class="slider-labels">
+                  <span>Max Savings</span>
+                  <span>Balanced</span>
+                  <span>Best Quality</span>
+                </div>
+              </div>
+
+              <div class="settings-group">
+                <label for="global-format">Convert Format</label>
+                <div class="select-wrapper">
+                  <select id="global-format">
+                    <option value="original">Keep Original Format</option>
+                    <option value="webp">WebP (Highly Recommended)</option>
+                    <option value="jpeg">JPEG (Universal)</option>
+                    <option value="png">PNG (Lossless / Large)</option>
+                  </select>
+                  <i data-lucide="chevron-down" class="select-chevron"></i>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-group half-width">
+                  <label for="global-max-width">Max Width (px)</label>
+                  <input type="number" id="global-max-width" placeholder="e.g. 1920" min="10" class="num-input">
+                </div>
+                <div class="settings-group half-width">
+                  <label for="global-max-height">Max Height (px)</label>
+                  <input type="number" id="global-max-height" placeholder="e.g. 1080" min="10" class="num-input">
+                </div>
+              </div>
+
+              <div class="action-buttons-stack">
+                <button class="btn btn-secondary btn-full" id="btn-apply-all">
+                  <i data-lucide="check-check"></i> Apply to All
+                </button>
+                <button class="btn btn-tertiary btn-full" id="btn-reset-all">
+                  <i data-lucide="rotate-ccw"></i> Reset Settings
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right/Bottom Queue Panel -->
+          <div class="queue-panel">
+            <div class="queue-header">
+              <div class="queue-title-row">
+                <h2>Processing Queue</h2>
+                <span class="queue-count-badge" id="queue-count">0 images</span>
+              </div>
+              <button class="btn btn-outline btn-sm" id="btn-add-more">
+                <i data-lucide="plus"></i> Add Images
+              </button>
+            </div>
+
+            <!-- Cards Grid -->
+            <div class="queue-grid" id="queue-grid">
+              <!-- Cards will be dynamically inserted here by JavaScript -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Actions Bar (Shown when workspace is active) -->
+    <div class="bottom-actions-bar hidden" id="bottom-bar">
+      <div class="bar-content">
+        <div class="bar-stats">
+          <div class="stat-item main-stat">
+            <span class="stat-val gradient-text" id="stat-total-savings">0%</span>
+            <span class="stat-lbl">Saved Space</span>
+          </div>
+          <div class="divider"></div>
+          <div class="stat-item">
+            <span class="stat-val" id="stat-compressed-size">0 KB</span>
+            <span class="stat-lbl">Total Compressed</span>
+          </div>
+          <div class="stat-item hide-mobile">
+            <span class="stat-val" id="stat-original-size">0 KB</span>
+            <span class="stat-lbl">Original Size</span>
+          </div>
+        </div>
+        <div class="bar-actions">
+          <button class="btn btn-secondary btn-md" id="btn-clear-all">
+            <i data-lucide="trash-2"></i> Clear All
+          </button>
+          <button class="btn btn-primary btn-lg" id="btn-download-all">
+            <i data-lucide="download-cloud"></i> Download All (ZIP)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comparison Side-by-Side Slider Modal -->
+  <div class="modal-overlay" id="compare-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-area">
+          <i data-lucide="eye" class="modal-icon"></i>
+          <div>
+            <h3 id="modal-filename">image.jpg</h3>
+            <p class="modal-subtitle" id="modal-info-bar">Original: 2.4 MB | Compressed: 450 KB (-81%)</p>
+          </div>
+        </div>
+        <button class="btn-close-modal" id="btn-close-modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Visual Compare Wrapper -->
+        <div class="comparison-container" id="comparison-container">
+          <!-- Before (Original) Image - Bottom Layer -->
+          <img src="" alt="Original" class="comparison-img original-img" id="compare-original-img">
+          <span class="badge-label label-before">Original</span>
+
+          <!-- After (Compressed) Image - Top Layer with Clip -->
+          <div class="compressed-wrapper" id="compressed-wrapper">
+            <img src="" alt="Compressed" class="comparison-img compressed-img" id="compare-compressed-img">
+            <span class="badge-label label-after">Compressed</span>
+          </div>
+
+          <!-- Sliding Divider Bar -->
+          <div class="comparison-divider" id="comparison-divider">
+            <div class="divider-handle">
+              <i data-lucide="chevrons-left-right"></i>
+            </div>
+          </div>
+
+          <!-- Invisible Range Slider overlay to control the division -->
+          <input type="range" min="0" max="100" value="50" class="comparison-slider-input" id="comparison-slider-input">
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-footer-stats">
+          <div class="mini-stat">
+            <span class="mini-stat-lbl">Dimensions</span>
+            <span class="mini-stat-val" id="modal-dimensions">3840 x 2160 → 1920 x 1080</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-lbl">Settings Used</span>
+            <span class="mini-stat-val" id="modal-settings">80% Quality (WebP)</span>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="modal-btn-download">
+          <i data-lucide="download"></i> Download This Image
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- App Script -->
+  <script src="app.js"></script>
+</body>
+
+</html>
